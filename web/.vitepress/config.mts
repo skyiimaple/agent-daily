@@ -8,6 +8,7 @@ import {
   buildRewrites,
   buildSidebar,
 } from '../scripts/content.mjs'
+import { IGNORE_DEAD_LINKS } from '../scripts/localhost-links.mjs'
 import { syncContent } from '../scripts/sync-content.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -27,6 +28,12 @@ export default defineConfig({
   base,
   srcDir: '.',
   srcExclude: ['README.md', 'scripts/**', '**/node_modules/**'],
+  // Daily/weekly posts often say 「打开 http://localhost:3000」. VitePress
+  // records only `//localhost:` hrefs as dead links and fails the Pages
+  // build. This skips that class and still fails on real in-site dead links.
+  // Content is pushed straight to main, so a test that rejects the URL
+  // would take the deploy down the same way.
+  ignoreDeadLinks: IGNORE_DEAD_LINKS,
   lastUpdated: false,
   cleanUrls: false,
   rewrites: buildRewrites(bots),
