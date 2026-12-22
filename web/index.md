@@ -4,6 +4,9 @@ hero:
   name: agent-daily
   text: Bot 日刊看板
   tagline: 按机器人分类浏览「GitHub」「Hugging Face」「Skills」等自动归档摘要。
+  image:
+    src: /logo.svg
+    alt: agent-daily
   actions:
     - theme: brand
       text: GitHub

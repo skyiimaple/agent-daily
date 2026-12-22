@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <title>agent-daily 品牌标识</title>
+  <defs>
+    <linearGradient id="ad-bg" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2563EB" />
+      <stop offset="55%" stop-color="#4F46E5" />
+      <stop offset="100%" stop-color="#7C3AED" />
+    </linearGradient>
+    <linearGradient id="ad-card" x1="16" y1="16" x2="48" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#EEF2FF" />
+    </linearGradient>
+    <linearGradient id="ad-bar" x1="21" y1="24" x2="36" y2="28.5" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2563EB" />
+      <stop offset="100%" stop-color="#6366F1" />
+    </linearGradient>
+    <linearGradient id="ad-spark-bg" x1="39" y1="9" x2="55" y2="25" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="100%" stop-color="#2563EB" />
+    </linearGradient>
+  </defs>
+
+  <!-- Squircle badge -->
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#ad-bg)" />
+  <rect
+    x="2.75"
+    y="2.75"
+    width="58.5"
+    height="58.5"
+    rx="15.25"
+    stroke="#FFFFFF"
+    stroke-opacity="0.22"
+    stroke-width="1.5"
+  />
+
+  <!-- Stacked archive page peek -->
+  <rect x="19" y="45" width="26" height="8" rx="3.5" fill="#FFFFFF" fill-opacity="0.34" />
+
+  <!-- Main daily digest card -->
+  <rect x="15" y="17" width="34" height="32" rx="8" fill="url(#ad-card)" />
+  <rect x="21" y="24" width="14" height="4.5" rx="2.25" fill="url(#ad-bar)" />
+  <rect x="21" y="32.5" width="22" height="3.2" rx="1.6" fill="#4F46E5" fill-opacity="0.72" />
+  <rect x="21" y="39" width="16" height="3.2" rx="1.6" fill="#7C3AED" fill-opacity="0.48" />
+
+  <!-- Top-right AI Agent sparkle badge -->
+  <circle cx="47" cy="17" r="9.5" fill="url(#ad-spark-bg)" stroke="#FFFFFF" stroke-width="2" />
+  <path
+    d="M47 11.5Q47.3 16.7 52.5 17Q47.3 17.3 47 22.5Q46.7 17.3 41.5 17Q46.7 16.7 47 11.5Z"
+    fill="#FFFFFF"
+  />
+</svg>

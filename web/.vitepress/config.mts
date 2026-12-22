@@ -20,6 +20,7 @@ const bots = collectDigests()
 const base =
   process.env.VITEPRESS_BASE ||
   (process.env.GITHUB_ACTIONS ? '/agent-daily/' : '/')
+const normalizedBase = base.endsWith('/') ? base : `${base}/`
 
 export default defineConfig({
   lang: 'zh-CN',
@@ -38,6 +39,7 @@ export default defineConfig({
   cleanUrls: false,
   rewrites: buildRewrites(bots),
   head: [
+    ['link', { rel: 'icon', type: 'image/svg+xml', href: `${normalizedBase}logo.svg` }],
     ['meta', { name: 'theme-color', content: '#1a1a1a' }],
     ['meta', { property: 'og:title', content: 'agent-daily · Bot 日刊看板' }],
     [
@@ -49,6 +51,7 @@ export default defineConfig({
     ],
   ],
   themeConfig: {
+    logo: '/logo.svg',
     siteTitle: 'agent-daily',
     nav: buildNav(bots),
     sidebar: buildSidebar(bots),
