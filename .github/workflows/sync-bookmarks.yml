@@ -1,0 +1,95 @@
+name: Sync Weekly Bookmarks to Blog MCP
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'content/github/*weekly.md'
+      - 'content/huggingface/*weekly.md'
+      - 'content/skills/*weekly.md'
+  workflow_dispatch:
+    inputs:
+      backfill_all:
+        description: 一次性全量回填历史周报（去重）
+        required: false
+        type: boolean
+        default: false
+      on_duplicate:
+        description: 遇到重复 URL 时的处理策略
+        required: false
+        type: choice
+        options:
+          - skip
+          - update
+        default: skip
+      dry_run:
+        description: 仅解析预演，不写入服务端
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-weekly-bookmarks
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: ${{ github.event_name == 'push' && 2 || 1 }}
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      - name: Sync changed or selected weekly digests
+        env:
+          VORK_PUBLISH_TOKEN: ${{ secrets.VORK_PUBLISH_TOKEN }}
+          VORK_MCP_URL: ${{ secrets.VORK_MCP_URL }}
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE_SHA: ${{ github.event.before }}
+          AFTER_SHA: ${{ github.sha }}
+          BACKFILL_ALL: ${{ inputs.backfill_all }}
+          ON_DUPLICATE: ${{ inputs.on_duplicate || 'skip' }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          EXTRA_ARGS=("--on-duplicate=${ON_DUPLICATE}")
+          if [ "${DRY_RUN}" = "true" ]; then
+            EXTRA_ARGS+=("--dry-run")
+          fi
+
+          if [ "${EVENT_NAME}" = "workflow_dispatch" ] && [ "${BACKFILL_ALL}" = "true" ]; then
+            node web/scripts/sync-bookmarks.mjs --all "${EXTRA_ARGS[@]}"
+            exit 0
+          fi
+
+          mapfile -d '' CHANGED_FILES < <(
+            if [ "${EVENT_NAME}" = "push" ] && [ -n "${BEFORE_SHA}" ] && [ "${BEFORE_SHA}" != "0000000000000000000000000000000000000000" ]; then
+              git diff --name-only --diff-filter=AM -z "${BEFORE_SHA}" "${AFTER_SHA}" -- \
+                'content/github/*weekly.md' \
+                'content/huggingface/*weekly.md' \
+                'content/skills/*weekly.md'
+            else
+              for dir in content/github content/huggingface content/skills; do
+                latest="$(find "${dir}" -maxdepth 1 -type f -name '*weekly.md' | sort | tail -n 1 || true)"
+                if [ -n "${latest}" ]; then
+                  printf '%s\0' "${latest}"
+                fi
+              done
+            fi
+          )
+
+          if [ "${#CHANGED_FILES[@]}" -eq 0 ]; then
+            echo "没有变更的周报文件，跳过同步。"
+            exit 0
+          fi
+
+          node web/scripts/sync-bookmarks.mjs --files "${CHANGED_FILES[@]}" "${EXTRA_ARGS[@]}"
